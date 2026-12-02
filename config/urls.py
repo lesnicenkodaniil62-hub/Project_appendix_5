@@ -19,7 +19,7 @@ from django.contrib import admin
 from django.urls import URLPattern, URLResolver, include, path
 from drf_yasg import openapi
 
-# ⭐ ИМПОРТЫ ДЛЯ SWAGGER
+# ИМПОРТЫ ДЛЯ SWAGGER
 from drf_yasg.views import get_schema_view
 from rest_framework import permissions
 from rest_framework_simplejwt.views import (
@@ -27,7 +27,7 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 
-# ⭐ НАСТРОЙКА SCHEMA VIEW
+# НАСТРОЙКА SCHEMA VIEW
 schema_view = get_schema_view(
     openapi.Info(
         title="LMS Platform API",
