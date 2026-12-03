@@ -24,11 +24,11 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 
-# ⭐ ИМПОРТЫ ДЛЯ SWAGGER
+# ИМПОРТЫ ДЛЯ SWAGGER
 from drf_yasg.views import get_schema_view
 from drf_yasg import openapi
 
-# ⭐ НАСТРОЙКА SCHEMA VIEW
+# НАСТРОЙКА SCHEMA VIEW
 schema_view = get_schema_view(
     openapi.Info(
         title="LMS Platform API",

@@ -26,7 +26,7 @@ class CourseSerializer(serializers.ModelSerializer):
     lessons_count = serializers.SerializerMethodField()
     lessons = LessonSerializer(many=True, read_only=True)
 
-    # ⭐ Новое поле: признак подписки текущего пользователя
+    # Новое поле: признак подписки текущего пользователя
     is_subscribed = serializers.SerializerMethodField()
 
     class Meta:
