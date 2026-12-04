@@ -29,8 +29,8 @@ services:
     volumes:
       # Volume для сохранности данных БД между перезапусками
       # Volume for DB data persistence between restarts
-      # ВАЖНО: В версиях PostgreSQL 18+ точка монтирования изменена!
-      # IMPORTANT: In PostgreSQL 18+ versions, the mount point has changed!
+      # ВАЖНО: В новых версиях PostgreSQL точка монтирования изменена!
+      # IMPORTANT: In newer PostgreSQL versions, the mount point has changed!
       - postgres_data:/var/lib/postgresql
     healthcheck:
       # Явная проверка здоровья базы данных
