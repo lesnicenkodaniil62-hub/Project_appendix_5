@@ -11,7 +11,7 @@ services:
   # PostgreSQL 18.4 database service
   # ============================================
   db:
-    image: postgres:16
+    image: postgres:18.4
     container_name: lms_db
     restart: unless-stopped
     # expose — порт доступен ТОЛЬКО внутри Docker-сети, не наружу
@@ -31,7 +31,7 @@ services:
       # Volume for DB data persistence between restarts
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${NAME}"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d lms_platform_db"]
       interval: 10s
       timeout: 5s
       retries: 5
