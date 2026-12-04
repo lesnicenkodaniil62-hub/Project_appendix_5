@@ -81,9 +81,14 @@ python manage.py migrate
 > Требуется установленный **Docker Desktop**.
 > Requires **Docker Desktop** installed.
 
+### Подготовка / Preparation
+1. Убедись, что файл `.env` заполнен (пример — в `.env.template`).
+2. Файл `.env` должен содержать корректные настройки PostgreSQL и Redis.
+
+### Запуск всех сервисов / Start all services
 ```bash
-# Сборка и запуск всех сервисов (Django + PostgreSQL 18.4 + Redis + Celery)
-docker-compose up --build
+# Сборка образов и запуск всех контейнеров (Django + PostgreSQL 18.4 + Redis + Celery)
+docker-compose up --build -d
 
 # Остановка сервисов
 docker-compose down
