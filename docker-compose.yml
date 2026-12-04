@@ -21,8 +21,8 @@ services:
     env_file:
       - .env
     environment:
-      # Переопределяем стандартные переменные PostgreSQL
-      # Override standard PostgreSQL variables
+      # Переопределяем стандартные переменные PostgreSQL из .env
+      # Override standard PostgreSQL variables from .env
       POSTGRES_DB: ${NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${PASSWORD}
@@ -31,6 +31,8 @@ services:
       # Volume for DB data persistence between restarts
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
+      # Явная проверка здоровья базы данных
+      # Explicit database health check
       test: ["CMD-SHELL", "pg_isready -U postgres -d lms_platform_db"]
       interval: 10s
       timeout: 5s
