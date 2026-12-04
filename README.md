@@ -1,93 +1,127 @@
-# **Название проекта**
+# LMS-платформа / LMS Platform
 
-## Описание
+> Платформа для размещения и прохождения курсов, где каждый пользователь может публиковать свои полезные материалы и учебные курсы.
+> A platform for hosting and taking courses, where every user can publish their own useful materials and educational courses.
 
-## Установка
+📚 **Подробная документация / Detailed documentation**: [`docs/README.md`](docs/README.md)
 
-1. Клонируйте репозиторий:
-```
+---
+
+## 🧩 Основные компоненты / Main Components
+
+### 1. Веб-фреймворк, база данных и окружение / Web framework, database & environment
+- **Django 6.1.1+** и **Django REST Framework 3.18.3** — основной веб-фреймворк и API.
+- **PostgreSQL 18.4** — основная реляционная база данных.
+- **psycopg2-binary** — драйвер для подключения к PostgreSQL.
+- **python-dotenv** — загрузка переменных окружения из `.env`.
+- **Pillow** — обработка изображений (аватары, превью курсов).
+
+### 2. Кэш, очереди и автоматизация / Cache, queues & automation
+- **Redis 6.1+** и **django-redis** — кэширование и сессии.
+- **Celery 5.3+** + **eventlet** — асинхронные задачи (на Windows используется пул eventlet).
+- **schedule** — планировщик периодических задач.
+- **requests** — HTTP-запросы к внешним API.
+
+### 3. Обработка данных / Data processing
+- **pandas** и **openpyxl** — анализ данных, чтение/запись Excel (.xlsx).
+
+### 4. Безопасность и оплата / Security & payments
+- **djangorestframework-simplejwt** — JWT-аутентификация.
+- **django-cors-headers** — CORS для SPA-фронтенда.
+- **stripe** — платёжный шлюз для покупки курсов.
+
+### 5. Контроль качества кода / Code quality
+- **black**, **isort** — форматирование и сортировка импортов.
+- **flake8** — проверка PEP 8.
+- **mypy**, **django-stubs**, **django-stubs-ext** — статическая проверка типов.
+
+### 6. Тестирование и документация API / Testing & API docs
+- **pytest**, **pytest-cov**, **coverage** — тесты и покрытие.
+- **drf-yasg** — Swagger-документация API.
+- **IPython** — улучшенная интерактивная оболочка.
+
+---
+
+## ⚙️ Установка / Installation
+
+### Клонирование репозитория / Clone the repository
+```bash
 git clone https://github.com/lesnicenkodaniil62-hub/Project_appendix_5
+cd Project_appendix_5
 ```
-2. Установите зависимости:
+
+### Создание виртуального окружения / Create virtual environment
+```bash
+python -m venv venv
+venv\Scripts\activate        # Windows
+# source venv/bin/activate   # Linux / macOS
 ```
-Проект построен на базе Django и использует PostgreSQL в качестве базы данных. Для обеспечения качества кода настроены строгие правила линтинга, форматирования и статического анализа типов, а также написано покрытие тестами.
-Основные компоненты
-1. Веб-фреймворк, база данных и окружение:
-django — основной веб-фреймворк проекта.
-psycopg2 — драйвер для подключения и работы с базой данных PostgreSQL.
-python-dotenv — загрузка переменных окружения из файла .env.
-Pillow — библиотека для обработки и работы с изображениями.
-2. Работа с данными, API и автоматизация:
-pandas и openpyxl — анализ данных, а также чтение/запись файлов формата Excel (.xlsx).
-schedule — планировщик задач (используется для автоматического почасового обновления данных в БД).
-requests — отправка HTTP-запросов к внешним API.
-3. Контроль качества кода (Linting & Formatting):
-black и isort — автоматическое форматирование кода и сортировка импортов.
-flake8 — проверка кода на соответствие стандартам PEP8 и поиск синтаксических ошибок.
-mypy, django-stubs, django-stubs-ext — статическая проверка типов (Type Hinting) с полной поддержкой типизации для Django.
-4. Тестирование:
-pytest — фреймворк для написания и запуска тестов.
-pytest-cov — инструмент для измерения покрытия кода тестами (Code Coverage).
-5. Стандартные библиотеки Python:
-В проекте также активно используются встроенные модули Python, которые не требуют отдельной установки через Poetry:
-os — для взаимодействия с операционной системой, работы с путями и переменными окружения.
-json — для парсинга, чтения и сериализации данных в формате JSON.
-logging — для настройки, форматирования и вывода логов приложения.
-unittest.mock — встроенный модуль для мокирования объектов (используются Mock и patch при написании тестов).
-IPython — это улучшенная интерактивная оболочка для Python,
 
-1. flake8 
-poetry add --group lint flake8
-2. mypy
-poetry add --group lint mypy
-3. black
-poetry add --group lint black
-4. isort
-poetry add --group lint isort
-5. psycopg2
-poetry add --group lint psycopg2
-6. schedule
-poetry add schedule
-7. requests
-poetry add requests
-8. pandas
-poetry add pandas
-9. openpyxl
-poetry add openpyxl
-10. python-dotenv
-poetry add python-dotenv
-11. django
-poetry add django
-12. redis
-poetry add redis
-13. django-redis
-poetry add redis django-redis
-14. pytest
-poetry add --group dev pytest
-Code coverage в
-Code coverage в библиотеку pytest
-15. pytest-cov
-poetry add --group dev pytest-cov
-16. django-stubs
-poetry add --group lint django-stubs
-17. django-stubs-ext
-poetry add --group lint django-stubs-ext 
-18. python-dotenv
-poetry add --group lint python-dotenv   
-19. pillow
-poetry add --group lint pillow
-20. ipython
-poetry add --group dev ipython
-
+### Установка зависимостей через pip / Install dependencies via pip
+```bash
+pip install -r requirements.txt
 ```
-Более подробные настройки линтеров можно узнать тут, а также тесты, которые прошли функции можно узнать тут же [документации](docs/README.md).
 
-## Использование:
+### Настройка окружения / Environment setup
+1. Скопируйте `.env.template` в `.env`:
+   ```bash
+   copy .env.template .env    # Windows
+   ```
+2. Заполните переменные в `.env` (секретный ключ, параметры PostgreSQL, Redis, Email).
 
-## Документация:
+### Применение миграций / Apply migrations
+```bash
+python manage.py migrate
+```
 
-Для получения дополнительной информации обратитесь к [документации](docs/README.md).
+---
 
-## Лицензия:
+## 🐳 Запуск через Docker / Run via Docker
 
-Этот проект лицензирован по [лицензии MIT](LICENSE).
+> Требуется установленный **Docker Desktop**.
+> Requires **Docker Desktop** installed.
+
+### Подготовка / Preparation
+1. Убедись, что файл `.env` заполнен (пример — в `.env.template`).
+2. Файл `.env` должен содержать корректные настройки PostgreSQL и Redis.
+
+### Запуск всех сервисов / Start all services
+```bash
+# Сборка образов и запуск всех контейнеров (Django + PostgreSQL 18.4 + Redis + Celery)
+docker-compose up --build -d
+
+# Остановка сервисов
+docker-compose down
+```
+
+---
+
+## 🚀 Использование / Usage
+
+```bash
+# Запуск dev-сервера (локально, без Docker)
+python manage.py runserver
+
+# Создание суперпользователя
+python manage.py createsuperuser
+
+# Запуск Celery worker (Windows, пул eventlet)
+celery -A config worker -l info -P eventlet
+```
+
+После запуска:
+- API: `http://localhost:8000/api/`
+- Swagger-документация: `http://localhost:8000/swagger/`
+- Админ-панель: `http://localhost:8000/admin/`
+
+---
+
+## 📖 Документация / Documentation
+
+Подробное описание проекта, настройка линтеров, список нововведений и описание тестов — в [`docs/README.md`](docs/README.md).
+
+---
+
+## 📄 Лицензия / License
+
+Проект распространяется под лицензией [MIT](LICENSE).

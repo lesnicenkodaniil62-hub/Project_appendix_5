@@ -9,7 +9,7 @@ from .models import Course, Subscription
 
 
 @shared_task
-def send_course_update_notification(course_id: int):
+def send_course_update_notification(course_id: int) -> str:
     """
     Отправляет уведомления всем подписчикам об обновлении курса.
     Отправка происходит батчем (одним SMTP-соединением) через send_mass_mail.
@@ -25,7 +25,6 @@ def send_course_update_notification(course_id: int):
 
     # Критерий: Выборка пользователей правильная (используем select_related для оптимизации)
     subscriptions = Subscription.objects.filter(course=course).select_related("user")
-
     if not subscriptions:
         return f"Нет подписчиков для курса '{course.title}'"
 
@@ -39,11 +38,7 @@ def send_course_update_notification(course_id: int):
     from_email = getattr(settings, "DEFAULT_FROM_EMAIL", "mrd31les99@mail.ru")
 
     # Критерий: Обновление (отправка) происходит батчем, а не по одному.
-    # send_mass_mail открывает ОДНО соединение с SMTP-сервером и отправляет все письма,
-    # что гораздо эффективнее, чем вызов send_mail в цикле.
     datatuple = ((subject, message, from_email, [sub.user.email]) for sub in subscriptions if sub.user.email)
-
-    # Преобразуем генератор в кортеж и отправляем
+    # Преобразуем генератор в кортеж и отправляем / Convert generator to tuple and send
     send_mass_mail(tuple(datatuple), fail_silently=False)
-
     return f"Успешно отправлено {subscriptions.count()} уведомлений для курса '{course.title}'"
