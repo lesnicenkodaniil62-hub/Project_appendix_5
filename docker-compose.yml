@@ -11,7 +11,7 @@ services:
   # PostgreSQL 18.4 database service
   # ============================================
   db:
-    image: postgres:18.4
+    image: postgres:16
     container_name: lms_db
     restart: unless-stopped
     # expose — порт доступен ТОЛЬКО внутри Docker-сети, не наружу
@@ -24,7 +24,7 @@ services:
       # Переопределяем стандартные переменные PostgreSQL
       # Override standard PostgreSQL variables
       POSTGRES_DB: ${NAME}
-      POSTGRES_USER: ${USER}
+      POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${PASSWORD}
     volumes:
       # Volume для сохранности данных БД между перезапусками
