@@ -13,14 +13,14 @@ logger = logging.getLogger(__name__)
 
 
 @shared_task
-def test_celery_connection():
+def test_celery_connection() -> str:
     """Простая задача для проверки работы Celery и Celery Beat."""
     logger.info(" Celery работает! Задача test_celery_connection выполнена успешно.")
     return "Celery is working!"
 
 
 @shared_task
-def send_course_update_notification(course_id: int):
+def send_course_update_notification(course_id: int) -> str:
     """
     Отправляет уведомления всем подписчикам об обновлении курса.
     Отправка происходит батчем (одним SMTP-соединением) через send_mass_mail.
@@ -36,7 +36,6 @@ def send_course_update_notification(course_id: int):
 
     # Критерий: Выборка пользователей правильная (используем select_related для оптимизации)
     subscriptions = Subscription.objects.filter(course=course).select_related("user")
-
     if not subscriptions:
         return f"Нет подписчиков для курса '{course.title}'"
 
@@ -50,18 +49,14 @@ def send_course_update_notification(course_id: int):
     from_email = getattr(settings, "DEFAULT_FROM_EMAIL", "mrd31les99@mail.ru")
 
     # Критерий: Обновление (отправка) происходит батчем, а не по одному.
-    # send_mass_mail открывает ОДНО соединение с SMTP-сервером и отправляет все письма,
-    # что гораздо эффективнее, чем вызов send_mail в цикле.
     datatuple = tuple((subject, message, from_email, [sub.user.email]) for sub in subscriptions if sub.user.email)
-
     if datatuple:
         send_mass_mail(datatuple, fail_silently=False)
-
     return f"Успешно отправлено {len(datatuple)} уведомлений для курса '{course.title}'"
 
 
 @shared_task
-def block_inactive_users():
+def block_inactive_users() -> str:
     """
     Периодическая задача: блокирует пользователей, которые не заходили более месяца.
     Обновление происходит БАТЧЕМ через .update(), а не в цикле.
@@ -70,23 +65,17 @@ def block_inactive_users():
     threshold_date = timezone.now() - timedelta(days=30)
 
     # Критерий: Выборка пользователей правильная
-    # Выбираем активных пользователей, которые не заходили более 30 дней
-    # Также исключаем суперпользователей (is_staff=True) — это хорошая практика
     inactive_users = User.objects.filter(
         is_active=True,
         last_login__lt=threshold_date,
-        is_staff=False,  # Не блокируем администраторов
+        is_staff=False,  # Не блокируем администраторов / Don't block admins
     )
-
     users_count = inactive_users.count()
-
     if users_count == 0:
         logger.info("Нет неактивных пользователей для блокировки.")
         return "Нет пользователей для блокировки"
 
     # Критерий: Обновление происходит батчем, а не по одному
-    # Один SQL-запрос UPDATE ... SET is_active=False WHERE ...
     updated_count = inactive_users.update(is_active=False)
-
     logger.info(f"Заблокировано пользователей: {updated_count}")
     return f"Заблокировано пользователей: {updated_count}"

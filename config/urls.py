@@ -32,7 +32,11 @@ schema_view = get_schema_view(
     openapi.Info(
         title="LMS Platform API",
         default_version="v1",
-        description="Документация API для платформы онлайн-курсов. Включает управление пользователями, курсами, уроками, платежами и подписками.",
+        description=(
+            "Документация API для платформы онлайн-курсов. "
+            "Включает управление пользователями, курсами, "
+            "уроками, платежами и подписками."
+        ),
         contact=openapi.Contact(email="support@lms.local"),
         license=openapi.License(name="BSD License"),
     ),
