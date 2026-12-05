@@ -94,9 +94,6 @@ services:
       # Volume для медиа-файлов (загрузки пользователей)
       # Volume for media files (user uploads)
       - media_data:/app/media
-      # Volume для статических файлов
-      # Volume for static files
-      - static_data:/app/static
     depends_on:
       db:
         condition: service_healthy
@@ -104,7 +101,6 @@ services:
         condition: service_healthy
     command: >
       sh -c "python manage.py migrate --noinput &&
-             python manage.py collectstatic --noinput &&
              python manage.py runserver 0.0.0.0:8000"
     networks:
       - lms_network

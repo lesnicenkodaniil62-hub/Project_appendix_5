@@ -38,10 +38,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy the project source code
 COPY . /app/
 
-# Сбор статических файлов (опционально, для production)
-# Collect static files (optional, for production)
-RUN python manage.py collectstatic --noinput || true
-
 # Открываемый порт
 # Exposed port
 EXPOSE 8000

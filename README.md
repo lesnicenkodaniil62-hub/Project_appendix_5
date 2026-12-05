@@ -63,9 +63,9 @@ pip install -r requirements.txt
 ```
 
 ### Настройка окружения / Environment setup
-1. Скопируйте `.env.template` в `.env`:
+1. Скопируйте `.env.sample` в `.env`:
    ```bash
-   copy .env.template .env    # Windows
+   copy .env.sample .env    # Windows
    ```
 2. Заполните переменные в `.env` (секретный ключ, параметры PostgreSQL, Redis, Email).
 
