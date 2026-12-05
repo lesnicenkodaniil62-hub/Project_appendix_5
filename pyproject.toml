@@ -1,5 +1,6 @@
 # ============================================
 # Black - форматирование кода
+# Black - code formatting
 # ============================================
 [tool.black]
 line-length = 119
@@ -22,6 +23,7 @@ exclude = '''
 
 # ============================================
 # isort - сортировка импортов
+# isort - import sorting
 # ============================================
 [tool.isort]
 profile = "black"
@@ -31,18 +33,28 @@ skip = ["venv", ".venv"]
 
 # ============================================
 # mypy - проверка типов
+# mypy - type checking
 # ============================================
 [tool.mypy]
 plugins = ["mypy_django_plugin.main"]
 python_version = "3.12"
 ignore_missing_imports = true
-disallow_untyped_defs = false
-warn_return_any = false
+disallow_untyped_defs = true
+warn_return_any = true
 warn_unused_configs = true
 check_untyped_defs = true
 
+# ============================================
+# Исключения из строгой типизации
+# Exclusions from strict typing
+# ============================================
 [[tool.mypy.overrides]]
-module = "apps.*.models.*"
+module = [
+    "*.tests",
+    "*.tests.*",
+    "*.management.commands.test_api",
+]
+disallow_untyped_defs = false
 ignore_errors = false
 
 # ============================================
