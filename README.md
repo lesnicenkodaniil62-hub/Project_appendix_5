@@ -82,7 +82,7 @@ python manage.py migrate
 > Requires **Docker Desktop** installed.
 
 ### Подготовка / Preparation
-1. Убедись, что файл `.env` заполнен (пример — в `.env.template`).
+1. Убедись, что файл `.env` заполнен (пример — в `.env.sample`).
 2. Файл `.env` должен содержать корректные настройки PostgreSQL и Redis.
 
 ### Запуск всех сервисов / Start all services
