@@ -1,0 +1,182 @@
+# ============================================
+# Docker Compose для LMS-платформы
+# Docker Compose for LMS platform
+# Поднимает связку: Django + PostgreSQL 18.4 + Redis + Celery worker + Celery beat
+# Runs stack: Django + PostgreSQL 18.4 + Redis + Celery worker + Celery beat
+# ============================================
+
+services:
+  # ============================================
+  # Сервис базы данных PostgreSQL 18.4
+  # PostgreSQL 18.4 database service
+  # ============================================
+  db:
+    image: postgres:18.4
+    container_name: lms_db
+    restart: unless-stopped
+    # expose — порт доступен ТОЛЬКО внутри Docker-сети, не наружу
+    # expose — port available ONLY inside Docker network, not externally
+    expose:
+      - "5432"
+    env_file:
+      - .env
+    environment:
+      # Переопределяем стандартные переменные PostgreSQL из .env
+      # Override standard PostgreSQL variables from .env
+      POSTGRES_DB: ${NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${PASSWORD}
+    volumes:
+      # Volume для сохранности данных БД между перезапусками
+      # Volume for DB data persistence between restarts
+      # ВАЖНО: В новых версиях PostgreSQL точка монтирования изменена!
+      # IMPORTANT: In newer PostgreSQL versions, the mount point has changed!
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      # Явная проверка здоровья базы данных
+      # Explicit database health check
+      test: ["CMD-SHELL", "pg_isready -U postgres -d lms_platform_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - lms_network
+
+  # ============================================
+  # Сервис Redis (брокер задач + кэш)
+  # Redis service (task broker + cache)
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: lms_redis
+    restart: unless-stopped
+    # expose — порт доступен ТОЛЬКО внутри Docker-сети
+    # expose — port available ONLY inside Docker network
+    expose:
+      - "6379"
+    volumes:
+      # Volume для сохранности данных Redis
+      # Volume for Redis data persistence
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - lms_network
+
+  # ============================================
+  # Основной сервис Django (веб-приложение)
+  # Main Django service (web application)
+  # ============================================
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lms_web
+    restart: unless-stopped
+    # ports — порт доступен и снаружи (для доступа из браузера)
+    # ports — port available externally (for browser access)
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # ВАЖНО: Переопределяем HOST и URL-ы для работы внутри Docker-сети
+      # IMPORTANT: Override HOST and URLs to work inside Docker network
+      # Вместо localhost используем имена сервисов (db, redis)
+      # Instead of localhost we use service names (db, redis)
+      HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    volumes:
+      # Volume для медиа-файлов (загрузки пользователей)
+      # Volume for media files (user uploads)
+      - media_data:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py runserver 0.0.0.0:8000"
+    networks:
+      - lms_network
+
+  # ============================================
+  # Celery worker (асинхронные задачи)
+  # Celery worker (async tasks)
+  # ============================================
+  celery_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lms_celery_worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    volumes:
+      - media_data:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Для Windows используем пул eventlet (другие пулы не работают)
+    # For Windows we use eventlet pool (other pools don't work)
+    command: celery -A config worker -l info -P eventlet
+    networks:
+      - lms_network
+
+  # ============================================
+  # Celery beat (планировщик периодических задач)
+  # Celery beat (periodic tasks scheduler)
+  # ============================================
+  celery_beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lms_celery_beat
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: celery -A config beat -l info
+    networks:
+      - lms_network
+
+# ============================================
+# Volumes для сохранности данных
+# Volumes for data persistence
+# ============================================
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  media_data:
+    driver: local
+  static_data:
+    driver: local
+
+# ============================================
+# Общая сеть для всех сервисов
+# Common network for all services
+# ============================================
+networks:
+  lms_network:
+    driver: bridge
