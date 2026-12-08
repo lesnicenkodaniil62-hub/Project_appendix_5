@@ -23,7 +23,7 @@
 
 ### 2.1. Переменные окружения / Environment variables
 
-Все секреты и настройки вынесены в файл `.env` (не коммитится в Git). Пример — в `.env.template`.
+Все секреты и настройки вынесены в файл `.env` (не коммитится в Git). Пример — в `.env.sample`.
 
 | Переменная | Описание |
 |---|---|
@@ -147,7 +147,7 @@ Project_appendix_5/
 ├── manage.py
 ├── requirements.txt
 ├── pyproject.toml
-├── .env.template
+├── .env.sample
 ├── Dockerfile
 ├── docker-compose.yml
 └── README.md
