@@ -172,6 +172,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           port: 22
+          command_timeout: 10m
           script: |
             # Переходим в папку проекта (или создаем её)
             mkdir -p ~/lms_project
