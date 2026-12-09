@@ -1,8 +1,6 @@
 # ============================================
 # Docker Compose для LMS-платформы
 # Docker Compose for LMS platform
-# Поднимает связку: Django + PostgreSQL 18.4 + Redis + Celery worker + Celery beat
-# Runs stack: Django + PostgreSQL 18.4 + Redis + Celery worker + Celery beat
 # ============================================
 
 services:
@@ -14,27 +12,17 @@ services:
     image: postgres:18.4
     container_name: lms_db
     restart: unless-stopped
-    # expose — порт доступен ТОЛЬКО внутри Docker-сети, не наружу
-    # expose — port available ONLY inside Docker network, not externally
     expose:
       - "5432"
     env_file:
       - .env
     environment:
-      # Переопределяем стандартные переменные PostgreSQL из .env
-      # Override standard PostgreSQL variables from .env
       POSTGRES_DB: ${NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${PASSWORD}
     volumes:
-      # Volume для сохранности данных БД между перезапусками
-      # Volume for DB data persistence between restarts
-      # ВАЖНО: В новых версиях PostgreSQL точка монтирования изменена!
-      # IMPORTANT: In newer PostgreSQL versions, the mount point has changed!
       - postgres_data:/var/lib/postgresql
     healthcheck:
-      # Явная проверка здоровья базы данных
-      # Explicit database health check
       test: ["CMD-SHELL", "pg_isready -U postgres -d lms_platform_db"]
       interval: 10s
       timeout: 5s
@@ -50,13 +38,9 @@ services:
     image: redis:7-alpine
     container_name: lms_redis
     restart: unless-stopped
-    # expose — порт доступен ТОЛЬКО внутри Docker-сети
-    # expose — port available ONLY inside Docker network
     expose:
       - "6379"
     volumes:
-      # Volume для сохранности данных Redis
-      # Volume for Redis data persistence
       - redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -76,24 +60,16 @@ services:
       dockerfile: Dockerfile
     container_name: lms_web
     restart: unless-stopped
-    # ports — порт доступен и снаружи (для доступа из браузера)
-    # ports — port available externally (for browser access)
-    ports:
-      - "8000:8000"
     env_file:
       - .env
     environment:
-      # ВАЖНО: Переопределяем HOST и URL-ы для работы внутри Docker-сети
-      # IMPORTANT: Override HOST and URLs to work inside Docker network
-      # Вместо localhost используем имена сервисов (db, redis)
-      # Instead of localhost we use service names (db, redis)
+      # Переопределяем для внутренней Docker-сети
       HOST: db
       CELERY_BROKER_URL: redis://redis:6379/0
       CELERY_RESULT_BACKEND: redis://redis:6379/1
     volumes:
-      # Volume для медиа-файлов (загрузки пользователей)
-      # Volume for media files (user uploads)
       - media_data:/app/media
+      - static_data:/app/staticfiles
     depends_on:
       db:
         condition: service_healthy
@@ -101,11 +77,31 @@ services:
         condition: service_healthy
     command: >
       sh -c "python manage.py migrate --noinput &&
-             python manage.py runserver 0.0.0.0:8000"
+             python manage.py collectstatic --noinput &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3"
     networks:
       - lms_network
 
   # ============================================
+  # Подключения Сервис Nginx
+  # Nginx Service Connections
+  # ============================================
+  nginx:
+    image: nginx:alpine
+    container_name: lms_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - static_data:/app/staticfiles:ro
+      - media_data:/app/media:ro
+    depends_on:
+      - web
+    networks:
+      - lms_network
+
+ # ============================================
   # Celery worker (асинхронные задачи)
   # Celery worker (async tasks)
   # ============================================
@@ -128,8 +124,6 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    # Для Windows используем пул eventlet (другие пулы не работают)
-    # For Windows we use eventlet pool (other pools don't work)
     command: celery -A config worker -l info -P eventlet
     networks:
       - lms_network
