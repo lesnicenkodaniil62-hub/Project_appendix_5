@@ -57,5 +57,5 @@ def get_stripe_session_status(session_id: str) -> str:
     try:
         session = stripe.checkout.Session.retrieve(session_id)
         return session.payment_status
-    except stripe.error.StripeError as e:
+    except stripe.StripeError as e:
         raise ValueError(f"Ошибка Stripe: {str(e)}")

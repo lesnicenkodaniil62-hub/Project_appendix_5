@@ -127,7 +127,7 @@ class PaymentCreateAPIView(generics.CreateAPIView):
             )
             serializer = self.get_serializer(payment)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
-        except stripe.error.StripeError as e:
+        except stripe.StripeError as e:
             return Response(
                 {"error": f"Ошибка платежной системы: {str(e)}"},
                 status=status.HTTP_502_BAD_GATEWAY,
