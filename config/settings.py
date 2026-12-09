@@ -16,21 +16,26 @@ from pathlib import Path
 from celery.schedules import crontab
 from dotenv import load_dotenv
 
-load_dotenv(override=True)
+# ============================================
+# Загружаем .env, но НЕ перезаписываем переменные из Docker
+# ============================================
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv("SECRET_KEY")
+SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-fallback-key")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True if os.getenv("DEBUG") == "True" else False
+DEBUG = os.getenv("DEBUG", "True") == "True"
 
 # Добавлен 'testserver' для работы Django Test Client
-ALLOWED_HOSTS: list[str] = ["testserver", "127.0.0.1", "localhost"]
+ALLOWED_HOSTS: list[str] = ["testserver", "127.0.0.1", "localhost", "*"]
 
+# ============================================
 # Application definition
+# ============================================
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -80,19 +85,23 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+# ============================================
 # Database
+# ============================================
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("NAME"),
-        "USER": os.getenv("DB_USER"),
-        "PASSWORD": os.getenv("PASSWORD"),
-        "HOST": os.getenv("HOST"),
-        "PORT": os.getenv("PORT"),
+        "NAME": os.getenv("NAME", "lms_platform_db"),
+        "USER": os.getenv("DB_USER", "postgres"),
+        "PASSWORD": os.getenv("PASSWORD", "postgres"),
+        "HOST": os.getenv("HOST", "localhost"),
+        "PORT": os.getenv("PORT", "5432"),
     }
 }
 
+# ============================================
 # Password validation
+# ============================================
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -100,27 +109,41 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+# ============================================
 # Internationalization
+# ============================================
 LANGUAGE_CODE = "ru-ru"
 TIME_ZONE = "Europe/Moscow"
 USE_I18N = True
 USE_TZ = True
 
+# ============================================
 # Static files (CSS, JavaScript, Images)
+# ============================================
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+# ВАЖНО: Папка, куда collectstatic соберет все файлы для Nginx
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# ============================================
 # Media files
+# ============================================
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# ============================================
 # Default primary key field type
+# ============================================
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# ============================================
 # Кастомная модель пользователя
+# ============================================
 AUTH_USER_MODEL = "users.User"
 
+# ============================================
 # Django REST Framework настройки
+# ============================================
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
@@ -134,7 +157,9 @@ REST_FRAMEWORK = {
     ],
 }
 
+# ============================================
 # JWT настройки
+# ============================================
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
@@ -146,12 +171,11 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
-# ==============================================================================
+# ============================================
 # CORS НАСТРОЙКИ
-# ==============================================================================
+# ============================================
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
-
 CORS_ALLOW_HEADERS = [
     "accept",
     "accept-encoding",
@@ -164,9 +188,9 @@ CORS_ALLOW_HEADERS = [
     "x-requested-with",
 ]
 
-# ==============================================================================
+# ============================================
 # STRIPE НАСТРОЙКИ
-# ==============================================================================
+# ============================================
 STRIPE_SECRET_KEY = os.getenv(
     "STRIPE_SECRET_KEY",
     "sk_test_ВАШ_ТЕСТОВЫЙ_КЛЮЧ_ЗДЕСЬ",
@@ -176,9 +200,9 @@ STRIPE_PUBLISHABLE_KEY = os.getenv(
     "pk_test_ВАШ_ПУБЛИЧНЫЙ_КЛЮЧ_ЗДЕСЬ",
 )
 
-# ==============================================================================
+# ============================================
 # EMAIL НАСТРОЙКИ (Mail.ru SMTP)
-# ==============================================================================
+# ============================================
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.mail.ru"
 EMAIL_PORT = 465
@@ -188,9 +212,9 @@ EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER)
 
-# ==============================================================================
+# ============================================
 # CELERY НАСТРОЙКИ
-# ==============================================================================
+# ============================================
 # Настройки Redis вынесены в .env файл
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/1")
@@ -198,7 +222,6 @@ CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:63
 # Критерий: таймзона Celery совпадает с таймзоной проекта
 CELERY_TIMEZONE = TIME_ZONE  # "Europe/Moscow"
 CELERY_ENABLE_UTC = False  # Используем локальное время, указанное в TIME_ZONE
-
 
 CELERY_BEAT_SCHEDULE = {
     # Тестовая задача для проверки работы планировщика

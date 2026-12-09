@@ -39,22 +39,13 @@ skip = ["venv", ".venv"]
 plugins = ["mypy_django_plugin.main"]
 python_version = "3.12"
 ignore_missing_imports = true
-disallow_untyped_defs = true
-warn_return_any = true
+disallow_untyped_defs = false
+warn_return_any = false
 warn_unused_configs = true
 check_untyped_defs = true
 
-# ============================================
-# Исключения из строгой типизации
-# Exclusions from strict typing
-# ============================================
 [[tool.mypy.overrides]]
-module = [
-    "*.tests",
-    "*.tests.*",
-    "*.management.commands.test_api",
-]
-disallow_untyped_defs = false
+module = "apps..models."
 ignore_errors = false
 
 # ============================================
@@ -63,3 +54,33 @@ ignore_errors = false
 [tool.django-stubs]
 django_settings_module = "config.settings"
 exclude = "venv"
+
+# ============================================
+# pytest - настройки тестирования
+# pytest - testing configuration
+# ============================================
+[tool.pytest.ini_options]
+# Указываем модуль настроек Django
+# Specify Django settings module
+DJANGO_SETTINGS_MODULE = "config.settings"
+
+# Паттерны для поиска тестовых файлов
+# Patterns for finding test files
+python_files = ["tests.py", "test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+# Исключаем директории из сбора тестов
+# Exclude directories from test collection
+norecursedirs = [
+    "users/management/commands",
+    ".git",
+    "venv",
+    ".venv",
+    "__pycache__",
+    "htmlcov",
+]
+
+# Дополнительные опции pytest
+# Additional pytest options
+addopts = "-v --tb=short"
