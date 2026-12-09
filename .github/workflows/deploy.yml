@@ -2,7 +2,6 @@
 # GitHub Actions Workflow для LMS-платформы
 # Автоматическое тестирование, линтинг и деплой на сервер
 # ============================================
-
 name: LMS CI/CD Pipeline
 
 # ============================================
@@ -172,6 +171,8 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           port: 22
+          # ВАЖНО: Увеличиваем таймаут до 10 минут для сборки Docker
+          # IMPORTANT: Increase timeout to 10 minutes for Docker build
           command_timeout: 10m
           script: |
             # Переходим в папку проекта (или создаем её)
