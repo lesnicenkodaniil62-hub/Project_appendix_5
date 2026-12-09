@@ -173,12 +173,23 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           port: 22
           script: |
+            # Переходим в папку проекта (или создаем её)
+            mkdir -p ~/lms_project
             cd ~/lms_project
 
-            # Останавливаем старые контейнеры
-            docker compose down || true
+            # 1. Устанавливаем Docker и Docker Compose, если их нет
+            if ! command -v docker &> /dev/null; then
+                echo "Docker не найден. Устанавливаем Docker..."
+                curl -fsSL https://get.docker.com -o get-docker.sh
+                sudo sh get-docker.sh
+                # Добавляем пользователя в группу docker
+                sudo usermod -aG docker $USER
+            fi
 
-            # Создаём .env файл с данными из GitHub Secrets
+            # 2. Останавливаем старые контейнеры (используем sudo для надежности)
+            sudo docker compose down || true
+
+            # 3. Создаём .env файл с данными из GitHub Secrets
             cat > .env << EOF
             SECRET_KEY=${{ secrets.SECRET_KEY }}
             DEBUG=False
@@ -195,14 +206,14 @@ jobs:
             ALLOWED_HOSTS=${{ secrets.SSH_HOST }},localhost,127.0.0.1
             EOF
 
-            # Собираем и запускаем контейнеры
-            docker compose up -d --build
+            # 4. Собираем и запускаем контейнеры
+            sudo docker compose up -d --build
 
-            # Применяем миграции
-            docker compose exec -T web python manage.py migrate --noinput
+            # 5. Применяем миграции
+            sudo docker compose exec -T web python manage.py migrate --noinput
 
-            # Собираем статику
-            docker compose exec -T web python manage.py collectstatic --noinput
+            # 6. Собираем статику
+            sudo docker compose exec -T web python manage.py collectstatic --noinput
 
-            # Проверяем статус контейнеров
-            docker compose ps
+            # 7. Проверяем статус контейнеров
+            sudo docker compose ps
